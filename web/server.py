@@ -241,7 +241,7 @@ class App:
             if not wk or not text:
                 raise ApiError(400, "week 와 csv_text 가 필요하다")
             safe = re.sub(r"[^\w.\-가-힣]", "_", Path(filename).name) or "upload.csv"
-            (ws.inbox / safe).write_text(text, encoding="utf-8")
+            (ws.inbox / safe).write_text(text, encoding="utf-8", newline="")   # 윈도우에서 \r\n 이 \r\r\n 이 되지 않게
             model = self.cfg.model
 
         def run(job: Job) -> dict:
@@ -600,8 +600,8 @@ class Handler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write("없는 페이지\n".encode())
             return
-        ctype, _ = mimetypes.guess_type(str(resolved))
-        ctype = ctype or "application/octet-stream"
+        ctype = _TYPES.get(resolved.suffix.lower()) or mimetypes.guess_type(str(resolved))[0] \
+            or "application/octet-stream"
         if ctype.startswith("text/") or ctype in ("application/json", "application/javascript"):
             ctype += "; charset=utf-8"
         data = resolved.read_bytes()
@@ -641,6 +641,16 @@ class Server(ThreadingHTTPServer):
         self.quiet = quiet
 
 
+# 윈도우의 mimetypes 는 레지스트리를 읽어 .css·.js 를 text/plain 으로 내주는 일이 있다.
+# 그러면 브라우저가 스타일시트와 모듈 스크립트를 버려 화면이 통째로 깨진다. 우리가 쓰는 확장자는 직접 못박는다.
+_TYPES = {".html": "text/html", ".js": "application/javascript", ".mjs": "application/javascript",
+          ".css": "text/css", ".json": "application/json", ".map": "application/json",
+          ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+          ".ico": "image/x-icon", ".woff2": "font/woff2", ".woff": "font/woff", ".txt": "text/plain",
+          ".webmanifest": "application/manifest+json"}
+
+
 def make_server(cfg: Config, host: str = "127.0.0.1", port: int = 8108, quiet: bool = True) -> Server:
-    mimetypes.add_type("application/javascript", ".js")
+    for ext, ctype in _TYPES.items():
+        mimetypes.add_type(ctype, ext)
     return Server((host, port), App(cfg), quiet=quiet)

@@ -154,3 +154,21 @@ def test_local_mode_imports_text(tmp_path):
         assert len(st_["lines"]) == 24 and (ws / "들어옴" / "w10.csv").exists()
     finally:
         s.shutdown()
+
+
+def test_static_mime_survives_windows_registry(srv, monkeypatch):
+    """윈도우의 mimetypes 는 레지스트리를 읽어 .css 를 text/plain 으로 주는 일이 있다.
+    그대로 내보내면 브라우저가 스타일시트를 버려 화면이 통째로 민얼굴이 된다."""
+    import mimetypes
+    mimetypes.init()
+    monkeypatch.setitem(mimetypes.types_map, ".css", "text/plain")
+    monkeypatch.setitem(mimetypes.types_map, ".js", "text/plain")
+    port = srv.server_address[1]
+    want = {".css": "text/css", ".js": "application/javascript"}
+    seen = 0
+    for f in sorted((ROOT / "site").rglob("*.css")) + sorted((ROOT / "site").rglob("*.js")):
+        rel = f.relative_to(ROOT / "site").as_posix()
+        r = urllib.request.urlopen(f"http://127.0.0.1:{port}/{rel}", timeout=5)
+        assert r.headers["Content-Type"].split(";")[0].strip() == want[f.suffix], rel
+        seen += 1
+    assert seen >= 2, "검사할 정적 자산이 없다 — cd ui && npm run build 먼저"

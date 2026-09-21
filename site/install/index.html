@@ -329,6 +329,12 @@ python3 -m engine serve --model ~/models/qwen1.5b.gguf --run
 
 <span class="c"># 4) 화면을 열어요 — 브라우저에서 http://127.0.0.1:8108/try/</span>
 python3 -m web --workspace ~/맞장부</code></pre>
+    <p class="lede" style="margin-top:28px">윈도우에서는 <code class="inl">python3</code> 자리에 <code class="inl">py -3</code> 을 쓰고, 마지막에 설치가 제대로 됐는지 한 줄로 확인해요.</p>
+<pre><code><span class="c"># 설치 확인 — 임시 폴더에서 전부 시험하고 합·불을 알려 줘요. 인터넷을 쓰지 않아요</span>
+py -3 tools\verify_windows.py
+
+<span class="c"># 모델까지 확인하려면 gguf 경로를 같이 줘요</span>
+py -3 tools\verify_windows.py --model %USERPROFILE%\models\qwen1.5b.gguf</code></pre>
     <div class="warn"><b>127.0.0.1 로만 여세요.</b> 로그인이 없는 화면이라 <code class="inl">--host 0.0.0.0</code> 으로 열면 같은 망의 누구나 장부를 볼 수 있어요. 모델 서버가 없어도 규칙 2단까지는 돌고, 남은 줄은 「모델 미실행」으로 표시돼요.</div>
     <p class="picknote" style="margin-top:20px">기기 사양을 재서 모델과 스레드 수를 골라 주는 설치기와 zip 은 준비 중이에요<span class="soon">준비 중</span></p>
   </div>

@@ -61,6 +61,21 @@ cd ui && npm ci && npm run build      # Node 26 · 산출물(site/try/)은 커�
 
 모델 없이 규칙만 시험하려면 `--no-model`. 로컬 모드는 인증이 없으니 `127.0.0.1`에만 연다.
 
+### 윈도우
+
+같은 명령이되 `python3` 대신 **`py -3`** 을 쓰고 경로 구분자가 `\` 다. 설치한 PC 에서 한 번 검증한다:
+
+```bat
+py -3 tools\verify_windows.py
+py -3 tools\verify_windows.py --model %USERPROFILE%\models\qwen1.5b.gguf   :: 모델 서버까지
+
+py -3 -m engine init %USERPROFILE%\맞장부 --roster samples\roster.csv
+py -3 -m engine serve --model %USERPROFILE%\models\qwen1.5b.gguf --run
+py -3 -m web --workspace %USERPROFILE%\맞장부
+```
+
+`verify_windows.py` 는 임시 폴더에서 설치 조건·파이프라인·화면 서버를 전부 확인하고 합·불을 낸다(네트워크 안 씀). 실패가 0 이면 그 PC 에서 돌아간다.
+
 ### 테스트
 
 ```bash

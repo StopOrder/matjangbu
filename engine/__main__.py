@@ -22,7 +22,7 @@ import sys
 from pathlib import Path
 
 from .csvin import decode
-from .model import DEFAULT_URL, health, make_model, server_command
+from .model import DEFAULT_URL, health, make_model, server_argv, server_command
 from .pipeline import add_envelopes, confirm, exclude, hold, import_csv, undo_last
 from .report import export
 from .roster import Roster
@@ -121,17 +121,32 @@ def cmd_report(a):
 
 
 def cmd_serve(a):
-    cmd = server_command(os.path.expanduser(a.model), a.threads or max(1, (os.cpu_count() or 4) // 2), a.port)
-    print(cmd)
+    model = os.path.expanduser(a.model)
+    threads = a.threads or max(1, (os.cpu_count() or 4) // 2)
+    print(server_command(model, threads, a.port))
     if a.run:
-        if not shutil.which("llama-server"):
+        exe = shutil.which("llama-server")              # 윈도우에서는 PATHEXT 로 llama-server.exe 를 찾는다
+        if not exe:
             print("llama-server 가 PATH 에 없다")
             return 2
-        return subprocess.call(cmd.split())
+        argv = server_argv(model, threads, a.port)
+        argv[0] = exe                                   # 목록으로 넘긴다 — 공백 있는 경로가 쪼개지지 않게
+        return subprocess.call(argv)
     return 0
 
 
+def _utf8_stdio() -> None:
+    """출력을 UTF-8 로 고정한다. 한국어 윈도우는 리다이렉트된 출력에 cp949 를 쓰는데
+    cp949 에 없는 글자(예: 줄표 —)가 섞이면 UnicodeEncodeError 로 죽는다."""
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError):                # 콘솔이 아닌 스트림으로 바꿔치기된 경우
+            pass
+
+
 def main(argv=None):
+    _utf8_stdio()
     ap = argparse.ArgumentParser(prog="engine", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("init"); p.add_argument("workspace"); p.add_argument("--roster"); p.add_argument("--aliases"); p.set_defaults(f=cmd_init)

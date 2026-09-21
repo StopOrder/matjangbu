@@ -77,6 +77,28 @@ python3 tools/bench_table.py                                                    
 
 A31 절차와 함정은 `bench/README.md`. 폰에서 돌릴 땐 다른 모델 프로세스를 먼저 내린다(메모리).
 
+## 고객 PC 설치 검증 (윈도우)
+
+고객 PC 에서 한 번 돌려 합·불을 본다. 임시 폴더에서만 작업하고 네트워크는 쓰지 않는다.
+
+```bat
+py -3 tools\verify_windows.py                                            :: 규칙 경로까지 (검사 11개)
+py -3 tools\verify_windows.py --model %USERPROFILE%\models\qwen1.5b.gguf  :: 모델 서버까지 (검사 13개)
+```
+
+실패 0 이면 그 PC 에서 돌아간다. 검사가 잡는 것 — 파이썬 버전 · pip 없이 임포트 · 한글·공백 경로 · cp949 에 없는 글자 출력 · 공백 든 모델 경로 · 규칙 파이프라인 · CRLF CSV · 내보내기 BOM · 세 페이지 200 · **CSS/JS MIME** · llama-server PATH · 모델 파일 · 모델 서버 응답.
+
+윈도우에서만 나는 고장 셋을 특히 본다.
+
+| 고장 | 왜 | 어디서 막았나 |
+|---|---|---|
+| CSS 가 `text/plain` 으로 나가 화면이 민얼굴이 된다 | 윈도우 `mimetypes` 는 레지스트리(`HKEY_CLASSES_ROOT`)를 읽는다. `.css` 가 `text/plain` 인 PC 가 있다 | `web/server.py` 의 `_TYPES` 표가 추측보다 먼저 — 회귀 테스트 `test_static_mime_survives_windows_registry` |
+| 출력이 리다이렉트되면 `UnicodeEncodeError` 로 죽는다 | 한국어 윈도우의 기본 인코딩이 cp949 인데 줄표 `—`(U+2014)가 cp949 에 없다 | 진입점의 `_utf8_stdio()` |
+| 공백 든 경로에서 모델 서버가 안 뜬다 | `C:\Users\홍 길동\...` 를 문자열로 쪼개면 인자가 갈라진다 | `engine/model.py` 의 `server_argv()` — 목록으로 넘긴다 |
+
+`.gitattributes` 로 줄바꿈을 LF 에 고정했다 — Git for Windows 의 `core.autocrlf=true` 가 체크아웃을 바꿔 놓지 않게. `.bat`·`.cmd`·`.ps1` 만 CRLF 다.
+
 ## 남은 것
 
 - 암호화 백업 · 설치 프로그램/zip · 실제 은행 양식 추가(1라운드 인터뷰에서 받는다) · A31 발열 측정 · 2013년 이전 PC 실측.
+- **실제 윈도우 PC 에서 `verify_windows.py` 를 아직 안 돌렸다.** 정적 감사와 시뮬레이션만 했다 — 개발 기계에 윈도우가 없다. 고객 방문 전에 윈도우 한 대에서 한 번 돌려야 한다.

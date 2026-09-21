@@ -1,0 +1,16 @@
+# 줄바꿈을 저장소에서 고정한다. Git for Windows 의 기본값(core.autocrlf=true)이
+# 체크아웃할 때 텍스트 파일을 CRLF 로 바꿔 놓는 것을 막아, 어느 기계에서 받아도 같은 파일이 되게 한다.
+* text=auto eol=lf
+
+# 윈도우 배치 파일은 CRLF 여야 한다. LF 면 label·goto 가 어긋난다.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 바이너리 — 손대지 않는다
+*.png   binary
+*.jpg   binary
+*.gguf  binary
+*.woff  binary
+*.woff2 binary
+*.pdf   binary

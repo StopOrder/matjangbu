@@ -5,7 +5,7 @@
     python3 -m web --workspace ~/맞장부            # 설치된 PC 의 로컬 UI — 내 자료
     python3 -m web --demo --host 127.0.0.1 --port 8108 --cors-origin https://stoporder.github.io
 
-기본 주소 http://127.0.0.1:8108/ — `/` 랜딩 · `/try/` 앱 · `/download/` · `/phone/`.
+기본 주소 http://127.0.0.1:8108/ — `/` 랜딩 · `/install/` 설치 안내 · `/try/` 앱.
 모델 서버(llama-server)는 따로 띄운다: `python3 -m engine serve --model <gguf>` 가 명령을 알려준다.
 """
 from __future__ import annotations
@@ -22,7 +22,18 @@ from engine.model import DEFAULT_URL, health  # noqa: E402
 from web.server import Config, make_server  # noqa: E402
 
 
+def _utf8_stdio() -> None:
+    """출력을 UTF-8 로 고정한다. 한국어 윈도우는 리다이렉트된 출력에 cp949 를 쓰는데
+    cp949 에 없는 글자(예: 줄표 —)가 섞이면 UnicodeEncodeError 로 죽는다."""
+    for s in (sys.stdout, sys.stderr):
+        try:
+            s.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, OSError):                # 콘솔이 아닌 스트림으로 바꿔치기된 경우
+            pass
+
+
 def main() -> int:
+    _utf8_stdio()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--demo", action="store_true", help="체험 모드 — 샘플만, 업로드 없음, 방문자별 샌드박스")

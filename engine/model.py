@@ -135,6 +135,13 @@ def make_model(url: str = DEFAULT_URL, timeout: int = 300) -> Callable[..., Mode
     return run
 
 
+def server_argv(model_path: str, threads: int, port: int = 8107) -> list[str]:
+    """실행용 인자 목록. 문자열을 쪼개 쓰면 공백 있는 경로(윈도우 `C:\\Users\\홍 길동\\...`)가 깨진다."""
+    return ["llama-server", "-m", model_path, "--host", "127.0.0.1", "--port", str(port),
+            "-c", "2048", "-ub", "128", "-b", "512", "-t", str(threads),
+            "--jinja", "-fa", "on", "--no-warmup"]
+
+
 def server_command(model_path: str, threads: int, port: int = 8107) -> str:
-    return (f"llama-server -m {model_path} --host 127.0.0.1 --port {port} -c 2048 -ub 128 -b 512 "
-            f"-t {threads} --jinja -fa on --no-warmup")
+    """사람이 복사해 붙이는 표시용 한 줄. 공백이 든 인자만 따옴표로 감싼다(윈도우 cmd 도 같은 규칙)."""
+    return " ".join(f'"{a}"' if " " in a else a for a in server_argv(model_path, threads, port))
