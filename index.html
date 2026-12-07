@@ -201,6 +201,62 @@ footer a:hover{color:#fff}
   .opt{flex:1 0 40%}
   .stat .v{font-size:32px}
 }
+
+/* ── 부드러운 입체 한 겹 + 움직임 (2026-12-07) ──────────────
+   참고: 밝은 회청 바탕에 볼록한 카드·오목한 칸·파랑 그라데이션 버튼. 과하지 않게 —
+   배치·색 토큰은 그대로 두고 그림자와 누름 반응만 얹는다. 스크립트 없음(CSS 만).
+   site/install/index.html 이 같은 블록을 복제한다 — 값을 바꾸면 양쪽을 맞춘다. */
+:root{
+  --soft:#eef1f5;
+  --up:8px 8px 22px rgba(160,174,196,.30),-6px -6px 16px rgba(255,255,255,.95);
+  --up-sm:3px 3px 8px rgba(160,174,196,.30),-3px -3px 8px rgba(255,255,255,.95);
+  --down:inset 2px 2px 5px rgba(160,174,196,.38),inset -2px -2px 5px rgba(255,255,255,.95);
+  --glow:0 8px 18px -4px rgba(49,130,246,.45);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+/* 버튼 — 떠 있다가 누르면 들어간다 */
+.btn,.gnb .cta{transition:transform .18s var(--ease),box-shadow .18s var(--ease),background-color .18s ease}
+.btn:hover,.gnb .cta:hover{transform:translateY(-2px)}
+.btn:active,.gnb .cta:active{transform:translateY(0) scale(.97);transition-duration:.06s}
+.btn.fill,.gnb .cta{background:linear-gradient(180deg,#4d95f8,#2a76ee);box-shadow:var(--glow)}
+.btn.fill:hover,.gnb .cta:hover{background:linear-gradient(180deg,#4d95f8,#2a76ee);box-shadow:0 12px 24px -6px rgba(49,130,246,.55)}
+.btn.fill:active,.gnb .cta:active{box-shadow:inset 0 2px 6px rgba(0,27,55,.28)}
+.btn.onblue{box-shadow:0 8px 20px -6px rgba(0,27,55,.35)}
+.btn.onblue:active{box-shadow:inset 0 2px 6px rgba(0,27,55,.18)}
+.btn.line{border-color:transparent;box-shadow:var(--up-sm)}
+.btn.line:hover{background:#fff}
+.btn.line:active{box-shadow:var(--down);background:var(--soft)}
+.more .i{transition:transform .2s var(--ease)}
+.more:hover .i{transform:translateX(4px)}
+.gnb nav a{transition:color .15s ease}
+/* 히어로 */
+.hero .txt{animation:rise .6s var(--ease) both}
+.hero .shot,.hero .tree{animation:rise .7s .08s var(--ease) both;transition:translate .35s var(--ease),box-shadow .35s var(--ease)}
+.hero .shot:hover{translate:0 -6px;box-shadow:0 32px 70px -14px rgba(0,27,55,.5)}
+/* 볼록한 카드 */
+.acard{border-color:transparent;border-left-color:var(--blue);border-radius:4px 16px 16px 4px;box-shadow:var(--up);transition:translate .25s var(--ease),box-shadow .25s var(--ease)}
+.acard:hover{translate:0 -4px;box-shadow:12px 14px 30px rgba(160,174,196,.36),-6px -6px 16px rgba(255,255,255,.95)}
+/* 고르기 판 — 오목한 홈 안에 볼록한 선택 */
+.pick,.grey{background:var(--soft)}
+.mrow{border-left-color:transparent}
+.mrow.out{border-left-color:transparent}
+.mopts{gap:4px;padding:4px;border-radius:13px;background:var(--soft);box-shadow:var(--down)}
+.opt,.opt:first-child,.opt:last-child{margin-left:0;border:0;border-radius:10px;height:38px;background:transparent;transition:background-color .18s ease,box-shadow .18s var(--ease),transform .18s var(--ease),color .18s ease}
+.opt:not(.on):not(.off):hover{background:#fff;box-shadow:var(--up-sm)}
+.opt:not(.off):active{transform:scale(.97)}
+.opt.on{background:linear-gradient(180deg,#4d95f8,#2a76ee);box-shadow:0 6px 14px -4px rgba(49,130,246,.5)}
+.outbox{border-color:transparent;border-radius:14px;box-shadow:var(--up)}
+.split{box-shadow:var(--down);background:var(--soft)}
+.steps li::before{box-shadow:var(--up-sm);background:#fff}
+/* 스크롤로 들어올 때 살짝 떠오른다 — 지원하는 브라우저에서만 */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@supports (animation-timeline:view()){
+  .sechead,.col,.acard,.stat,.faq .q,.steps li,.deflist li,.matrix,.pickside{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 40%}
+}
+@media (max-width:1000px){ .opt,.opt:first-child,.opt:last-child{flex:1 0 40%} }
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition-duration:.01ms !important}
+}
 </style>
 </head>
 <body>
