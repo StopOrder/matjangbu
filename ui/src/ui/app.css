@@ -179,6 +179,61 @@ kbd{display:inline-block;min-width:20px;height:20px;padding:0 5px;margin:0 1px;b
 .pre{margin-top:10px;max-height:160px;overflow:auto;padding:12px 14px;border-radius:12px;background:var(--g900);
   color:#e5e8eb;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;font-size:12px;line-height:20px;white-space:pre}
 
+/* ── 부드러운 입체 한 겹 + 움직임 (2026-12-07) ─────────────
+   위 규칙은 그대로 두고 여기서 그림자·누름 반응만 덮는다. 볼록 = 누를 수 있는 것과 카드,
+   오목 = 적는 칸과 고른 상태. 과하지 않게 — 색·배치·data-mj 는 건드리지 않는다. */
+.gnb{box-shadow:0 6px 18px -10px rgba(160,174,196,.5)}
+.card{border-color:rgba(255,255,255,.8);box-shadow:var(--up);animation:rise .38s var(--ease) both}
+.head{animation:rise .3s var(--ease) both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+/* 오목한 칸 */
+.search,.inp,.av,.prog{background:var(--screen);box-shadow:var(--down)}
+.search{transition:box-shadow .18s ease,background-color .18s ease}
+.search:focus-within{background:#fff;box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 2px var(--blue-weak)}
+.inp{transition:box-shadow .18s ease,background-color .18s ease}
+.find .inp.bare{background:transparent;box-shadow:none}
+.row.blank .av{background:var(--amber-weak)}
+.tabs a{transition:background-color .18s ease,color .18s ease,box-shadow .18s var(--ease),transform .12s var(--ease)}
+.tabs a:active{transform:scale(.96)}
+.tabs a.on{background:var(--screen);box-shadow:var(--down)}
+/* 볼록한 버튼 — 올리면 뜨고 누르면 들어간다 */
+.btn,.arrow,.cand,.links a{border-color:transparent;box-shadow:var(--up-sm);
+  transition:transform .16s var(--ease),box-shadow .16s var(--ease),background-color .16s ease,color .16s ease}
+.btn:hover:not(:disabled),.arrow:hover:not(:disabled),.links a:hover{background:#fff;transform:translateY(-1px)}
+.btn:active:not(:disabled),.arrow:active:not(:disabled),.links a:active{transform:scale(.96);box-shadow:var(--down);background:var(--screen);transition-duration:.05s}
+.btn.primary{background:linear-gradient(180deg,#4d95f8,#2a76ee);box-shadow:var(--glow)}
+.btn.primary:hover:not(:disabled){background:linear-gradient(180deg,#4d95f8,#2a76ee);box-shadow:0 12px 22px -6px rgba(49,130,246,.55)}
+.btn.primary:active:not(:disabled){background:linear-gradient(180deg,#2a76ee,#2a76ee);box-shadow:inset 0 2px 6px rgba(0,27,55,.3)}
+.btn.primary:disabled{background:var(--g300);box-shadow:none}
+.btn.ghost{box-shadow:none}
+.btn.ghost:hover:not(:disabled){background:var(--g100);transform:none}
+.btn.ghost:active:not(:disabled){box-shadow:var(--down)}
+.btn.on{background:var(--screen);box-shadow:var(--down)}
+.btn:disabled,.arrow:disabled{box-shadow:none}
+/* 줄 */
+.row{transition:background-color .15s ease}
+.row.blank:active{background:rgba(255,179,49,.16)}
+.row.blank .pick{transition:transform .2s var(--ease)}
+.row.blank:hover .pick{transform:translateX(4px)}
+.row .av{transition:transform .2s var(--ease)}
+.row:hover .av{transform:scale(1.05)}
+.b{animation:pop .26s var(--ease) both}
+@keyframes pop{from{opacity:0;transform:scale(.8)}to{opacity:1;transform:none}}
+/* 그 자리 펼침 */
+.panel{animation:unfold .26s var(--ease) both;transform-origin:top}
+@keyframes unfold{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.cand{animation:rise .3s var(--ease) backwards}
+.cand:nth-child(2){animation-delay:.04s}
+.cand:nth-child(3){animation-delay:.08s}
+.cand:hover:not(:disabled){transform:translateY(-2px);box-shadow:inset 0 0 0 1.5px var(--blue),var(--up-sm)}
+.cand:active:not(:disabled){transform:scale(.97);box-shadow:inset 0 0 0 1.5px var(--blue),var(--down);transition-duration:.05s}
+.find{border-color:transparent;background:var(--screen);box-shadow:var(--down)}
+.find:focus-within{background:#fff;box-shadow:inset 0 0 0 1.5px var(--blue),0 0 0 2px var(--blue-weak)}
+.file::file-selector-button{border-color:transparent;box-shadow:var(--up-sm);transition:box-shadow .16s var(--ease)}
+.file::file-selector-button:active{box-shadow:var(--down)}
+.prog i{background:linear-gradient(90deg,#4d95f8,#2a76ee)}
+.toast{animation:toast-in .28s var(--ease)}
+
 @media (max-width:1100px){
   .tabs{display:none}
   .search{width:140px}

@@ -15,3 +15,14 @@
   --human-weak:rgba(140,148,64,.2);  --human-text:#646b25;   /* 사람 올리브 */
   --red:#f04452; --red-weak:rgba(240,68,82,.14); --red-text:#d13a46;
 }
+
+/* 부드러운 입체(2026-12-07) — 바탕을 살짝 회청으로 내리고 볼록·오목 그림자를 얹는다.
+   랜딩·설치 페이지의 인라인 블록과 같은 값이다. */
+:root{
+  --screen:#eef1f5;
+  --up:8px 8px 22px rgba(160,174,196,.30),-6px -6px 16px rgba(255,255,255,.95);
+  --up-sm:3px 3px 8px rgba(160,174,196,.30),-3px -3px 8px rgba(255,255,255,.95);
+  --down:inset 2px 2px 5px rgba(160,174,196,.38),inset -2px -2px 5px rgba(255,255,255,.95);
+  --glow:0 8px 18px -4px rgba(49,130,246,.45);
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
